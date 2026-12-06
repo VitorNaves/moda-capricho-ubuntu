@@ -1,0 +1,16 @@
+node_modules/
+data/
+uploads/
+.env
+*.db
+*.db-wal
+*.db-shm
+data-demo/
+uploads-demo/
+
+.env
+backups/
+
+.env
+dados/
+dados-antigos/

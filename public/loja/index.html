@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Capricho · Roupas novas</title>
+<meta name="description" content="Capricho: roupas novas, escolhidas com capricho. Veja as peças, tamanhos e cores disponíveis e fale com a loja.">
+<meta property="og:title" content="Capricho · Roupas novas">
+<meta property="og:description" content="Veja as peças, tamanhos e cores disponíveis e fale com a loja.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="loja.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="marca" href="/" aria-label="Capricho, página inicial">Capricho</a>
+    <form class="busca" role="search" id="f-busca"><label class="sr" for="q">Buscar peças</label><input id="q" type="search" placeholder="Buscar por nome, marca ou tipo" autocomplete="off"></form>
+    <a class="zap" id="zap-topo" href="#" hidden target="_blank" rel="noopener noreferrer">Falar com a loja</a>
+  </div>
+</header>
+<main>
+  <section class="intro"><h1>Roupas novas, escolhidas com capricho.</h1></section>
+  <section class="barra" aria-label="Filtros">
+    <div class="cats" id="cats" role="group" aria-label="Categorias"></div>
+    <button class="btn-filtro" id="b-filtros" type="button" aria-haspopup="dialog">Filtros<span id="n-filtros"></span></button>
+  </section>
+  <p class="contagem" id="contagem" role="status" aria-live="polite"></p>
+  <section class="grade" id="grade" aria-label="Produtos"></section>
+</main>
+<footer class="rodape"><b>Capricho</b><span>A disponibilidade é atualizada pela loja em tempo real; confirme a peça no atendimento.</span></footer>
+<div id="camada" hidden></div>
+<script type="module" src="loja.js"></script>
+</body>
+</html>

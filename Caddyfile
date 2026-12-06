@@ -1,0 +1,7 @@
+# DOMINIO vem do arquivo .env:
+#   loja.seudominio.com.br  -> HTTPS automático (Let's Encrypt)  [recomendado]
+#   203.0.113.10 (um IP)    -> HTTPS com certificado próprio do Caddy (o navegador mostra um aviso)
+{$DOMINIO} {
+	encode gzip zstd
+	reverse_proxy capricho:3000
+}

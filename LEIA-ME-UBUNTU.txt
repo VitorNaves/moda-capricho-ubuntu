@@ -1,0 +1,99 @@
+CAPRICHO NO UBUNTU SERVER (VERSAO COM DADOS REAIS, COMECANDO ZERADO)
+====================================================================
+Sobe o sistema SEM nenhum dado de exemplo: sem produtos, sem vendas, so o usuario "admin".
+Voce cadastra o estoque real da loja e usa normalmente. O HTTPS fica por conta do Caddy.
+  Vitrine publica: /          Sistema da loja: /admin/
+
+0) ANTES DE COMECAR: DESLIGAR A DEMO (se ela estiver no servidor)
+   A demo e esta versao usam as mesmas portas (80 e 443). Entre na pasta da demo e rode:
+      cd ~/capricho-demo-ubuntu
+      docker compose down -v        (o -v apaga os dados de exemplo)
+   Se voce ja usou o Capricho no Windows/Docker com dados de teste e quer zerar la tambem:
+      docker compose down -v        e apague as pastas "uploads" e "backups" do projeto.
+   (Sem Docker, no Windows: feche o sistema e apague a pasta "data" e a pasta "uploads".)
+
+1) ENVIAR OS ARQUIVOS PARA O SERVIDOR
+   No Windows (PowerShell), na pasta onde esta o zip:
+      scp capricho-loja-ubuntu.zip SEU_USUARIO@IP_DO_SERVIDOR:~/
+   No servidor:
+      ssh SEU_USUARIO@IP_DO_SERVIDOR
+      sudo apt update && sudo apt install -y unzip
+      unzip capricho-loja-ubuntu.zip
+      cd capricho-loja-ubuntu
+
+2) INSTALAR DOCKER, FIREWALL E PASTAS (so uma vez)
+      sudo bash ubuntu-setup.sh
+   Saia (exit) e entre de novo no SSH.
+
+3) CONFIGURAR
+      cd capricho-loja-ubuntu
+      cp .env.example .env
+      nano .env
+   - DOMINIO: seu dominio (loja.minhaloja.com.br), com o DNS tipo A apontando para o servidor
+     ANTES de ligar. E a melhor opcao: HTTPS sem avisos e a camera do celular funciona.
+     Sem dominio: coloque o IP do servidor; o HTTPS funciona, mas o navegador mostra um aviso
+     de certificado (Avancado > Continuar). Os dados continuam criptografados.
+   - COOKIE_SECURE=1 (deixe assim).
+   - ADMIN_PASSWORD: senha temporaria do admin (8+ caracteres).
+   Salvar no nano: Ctrl+O, Enter, Ctrl+X.
+
+4) LIGAR
+      docker compose up -d --build
+      docker compose ps                    (capricho deve ficar "healthy")
+      docker compose logs -f capricho      (Ctrl+C para sair)
+   Abra  https://SEU-DOMINIO/admin/   e entre com  admin  e a senha temporaria.
+   O sistema pede a senha definitiva. Depois apague o valor de ADMIN_PASSWORD no .env.
+
+5) USAR COM O ESTOQUE REAL
+   - Configuracoes: nome da loja, WhatsApp, taxas, limite de desconto.
+   - Usuarios: uma conta para cada pessoa (perfil "Caixa" para quem so vende).
+   - Produtos > Cadastrar produto: informe custo, preco, fotos e a QUANTIDADE REAL de cada
+     tamanho/cor. Depois imprima as etiquetas (QR Code).
+   - Durante a semana de teste, registre as vendas no Caixa normalmente.
+   - Se algo ficar bagunçado, voce pode zerar tudo e recomecar (item 7).
+
+6) BACKUP (dados reais: nao pule isto)
+   - O sistema cria 1 backup por dia sozinho em  dados/backups  (guarda os 30 mais recentes).
+   - Isso fica no MESMO servidor. Baixe uma copia para o seu computador pelo menos 1 vez por semana:
+      No Windows (PowerShell):
+         scp -r SEU_USUARIO@IP_DO_SERVIDOR:~/capricho-loja-ubuntu/dados/backups .\backups-capricho
+         scp -r SEU_USUARIO@IP_DO_SERVIDOR:~/capricho-loja-ubuntu/dados/uploads .\uploads-capricho
+     Ou pelo painel: Configuracoes > Backups > Baixar.
+   - Restaurar um backup:
+         docker compose stop capricho
+         docker compose run --rm capricho node scripts/restore.js capricho-AAAA-MM-DD-HH-MM-SS.db
+         docker compose start capricho
+     (o arquivo .db precisa estar em dados/backups)
+
+7) ZERAR TUDO E RECOMECAR
+      sudo bash zerar-dados.sh
+   Pede para digitar ZERAR. Nao apaga na hora: move os dados antigos para dados-antigos/
+   (apague essa pasta quando tiver certeza: sudo rm -rf dados-antigos).
+   O admin e recriado com o ADMIN_PASSWORD do .env (ou com senha gerada: docker compose logs capricho).
+
+8) COMANDOS DO DIA A DIA (dentro da pasta capricho-loja-ubuntu)
+      docker compose ps                  estado
+      docker compose logs -f capricho    mensagens e erros do sistema
+      docker compose logs -f caddy       HTTPS/proxy
+      docker compose restart capricho    reiniciar
+      docker compose down                desligar (os dados em dados/ ficam)
+      docker compose up -d --build       ligar / atualizar depois de trocar arquivos
+   Para atualizar o sistema: extraia o novo zip por cima (mantendo .env e dados/) e rode
+   docker compose up -d --build
+
+9) SEGURANCA (sao dados reais, exposto na internet)
+   - Use senhas fortes e DIFERENTES para cada usuario. Nunca use as senhas da demo.
+   - Use HTTPS sempre (COOKIE_SECURE=1). So o Caddy (portas 80/443) fica aberto; o sistema nao.
+   - Mantenha o servidor atualizado:  sudo apt update && sudo apt upgrade -y
+   - Prefira entrar por SSH com chave e nao divulgue o endereco do /admin/.
+   - Nao compartilhe a pasta dados/ nem o arquivo .env.
+
+10) PROBLEMAS COMUNS
+   - "permission denied ... docker.sock": saia e entre de novo no SSH (ou use sudo).
+   - "Defina DOMINIO no arquivo .env": falta preencher o DOMINIO.
+   - Sistema reinicia sozinho / nao fica healthy: docker compose logs capricho. Se aparecer
+     erro de permissao em /app/data, rode:  sudo chown -R 1000:1000 dados
+   - Porta 80/443 em uso: a demo ainda esta ligada (item 0) ou ha outro servidor web no Ubuntu.
+   - Erro de certificado com dominio: o DNS ainda nao aponta para o servidor ou as portas 80/443
+     estao bloqueadas (tambem no painel do provedor). Veja: docker compose logs caddy
+   - Login nao funciona: COOKIE_SECURE=1 so funciona com HTTPS (https://...).
